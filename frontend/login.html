@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PenCrypt - Login</title>
+    <style>
+        @import url('https://fonts.cdnfonts.com/css/futura-pt');
+
+        body {
+            font-family: 'Futura PT', Futura, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #0d0d0d;
+            color: #f5f5dc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .logo {
+            width: 120px;
+            height: auto;
+            margin-bottom: 30px;
+        }
+
+        .login-container {
+            background-color: #1a1a1a;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+            text-align: center;
+            width: 350px;
+        }
+
+        h2 {
+            color: #4facfe;
+            margin-bottom: 30px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 10px 0;
+            border-radius: 25px;
+            border: 1px solid #4facfe;
+            background-color: #0d0d0d;
+            color: #f5f5dc;
+            font-size: 16px;
+        }
+
+        input::placeholder {
+            color: #cfc6b8;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px 25px;
+            margin-top: 15px;
+            background: linear-gradient(90deg, #4facfe, #0d3bff);
+            color: #f5f5dc;
+            font-weight: bold;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0px 5px 15px rgba(79, 172, 254, 0.5);
+        }
+
+        .signup-link {
+            margin-top: 15px;
+            display: block;
+            color: #4facfe;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .signup-link:hover {
+            color: #0d3bff;
+        }
+    </style>
+</head>
+<body>
+
+<div>
+    <img src="Logo_2.png" alt="Logo" class="logo">
+    <div class="login-container">
+        <h2>Login</h2>
+        <form id="loginForm">
+            <input type="text" id="username" placeholder="Username" required>
+            <input type="password" id="password" placeholder="Master Password" required>
+            <button type="submit">Login</button>
+        </form>
+        <a href="signup.html" class="signup-link">Don't have an account? Sign Up</a>
+    </div>
+</div>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    const res = await fetch("http://127.0.0.1:5000/login", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ username, password })
+    });
+
+    const data = await res.json();
+    alert(data.message || data.error);
+
+    if(data.message){
+        sessionStorage.setItem("username", username);
+        sessionStorage.setItem("masterPassword", password);
+        window.location.href = "notes.html";
+    }
+});
+</script>
+
+</body>
+</html>

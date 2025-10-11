@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PenCrypt - Edit Note</title>
+    <style>
+        body {
+            font-family: 'Futura PT', sans-serif;
+            margin:0; padding:0;
+            background:#121212; color:#f5f5dc;
+        }
+
+        header {
+            display:flex; align-items:center; padding:10px 20px;
+            background-color:#1f1f1f; box-shadow:0 4px 10px rgba(0,0,0,0.5);
+        }
+        header img.logo { width:60px; height:auto; }
+        header h1 { margin-left:15px; font-size:1.5rem; color:#8bd3ff; }
+
+        h2 { text-align:center; margin:20px 0; color:#8bd3ff; }
+
+        #noteForm {
+            max-width:700px; margin:20px auto; padding:25px;
+            background:#1f1f1f; border-radius:15px; box-shadow:0 4px 15px rgba(0,0,0,0.7);
+        }
+
+        #noteTitle {
+            width:100%; padding:12px; margin-bottom:15px;
+            border-radius:12px; border:none;
+            background:#2b2b2b; color:#f5f5dc; font-size:16px;
+        }
+
+        #toolbar {
+            display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:15px;
+        }
+
+        #toolbar .group {
+            display:flex; gap:4px; padding:4px; border-radius:6px; background:#ffffff; align-items:center;
+        }
+
+        #toolbar button, #toolbar input[type=color] {
+            padding:6px 10px; border:none; border-radius:5px; cursor:pointer; font-weight:bold;
+            display:flex; align-items:center; justify-content:center;
+            background:#ffffff; color:#000; transition:0.2s;
+        }
+
+        #toolbar button.active { background:#8bd3ff; color:#121212; }
+        #toolbar input[type=color] { width:28px; height:28px; padding:0; border-radius:50%; border:none; cursor:pointer; }
+        #toolbar img { width:18px; height:18px; }
+
+        #noteContent {
+            min-height:300px; padding:12px;
+            background:#2b2b2b; border-radius:12px; outline:none;
+            color:#f5f5dc; font-size:15px;
+        }
+
+        button.saveNote {
+            margin-top:15px; padding:12px 25px;
+            background: linear-gradient(90deg,#8bd3ff,#ffb3c1);
+            border:none; border-radius:25px; cursor:pointer; font-weight:bold;
+            color:#121212;
+        }
+        button.saveNote:hover { opacity:0.9; }
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="Logo_2.png" alt="Logo" class="logo">
+    <h1>PenCrypt</h1>
+</header>
+
+<h2 id="formTitle">New Note</h2>
+<div id="noteForm">
+    <input type="text" id="noteTitle" placeholder="Title" required>
+
+    <div id="toolbar">
+        <div class="group">
+            <button type="button" data-cmd="bold"><b>B</b></button>
+            <button type="button" data-cmd="italic"><i>I</i></button>
+            <button type="button" data-cmd="underline"><u>U</u></button>
+        </div>
+        <div class="group">
+            <button type="button" id="toggleHighlight"><img src="highlighter.jpeg" alt="Highlight"></button>
+            <input type="color" id="highlightColor" value="#ffff00" title="Pick highlight color">
+        </div>
+        <div class="group">
+            <button type="button"><img src="fontcolor.jpeg" alt="Font Color"></button>
+            <input type="color" id="fontColor" value="#f5f5dc" title="Font color">
+        </div>
+        <div class="group">
+            <button type="button" data-cmd="insertUnorderedList"><img src="bullet.jpeg" alt="Bullet List"></button>
+            <button type="button" data-cmd="insertOrderedList"><img src="numbered.jpeg" alt="Numbered List"></button>
+        </div>
+    </div>
+
+    <div id="noteContent" contenteditable="true" placeholder="Write your note..."></div>
+    <button class="saveNote">Save Note</button>
+</div>
+
+<!-- CryptoJS for AES -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+
+<script>
+const username = sessionStorage.getItem("username");
+const masterPassword = sessionStorage.getItem("masterPassword");
+const note_id = sessionStorage.getItem("editingNoteId");
+
+if(!username || !masterPassword){
+    window.location.href = "login.html";
+}
+
+const noteContent = document.getElementById('noteContent');
+const toolbarBtns = document.querySelectorAll('#toolbar button[data-cmd]');
+toolbarBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+        const cmd = btn.dataset.cmd;
+        if(cmd){ document.execCommand(cmd, false, null); }
+        updateActiveButtons();
+    });
+});
+
+document.getElementById('fontColor').addEventListener('change', function(){
+    document.execCommand('foreColor', false, this.value);
+});
+
+document.getElementById('toggleHighlight').addEventListener('click', ()=>{
+    const color = document.getElementById('highlightColor').value;
+    document.execCommand('hiliteColor', false, color);
+});
+
+function updateActiveButtons(){
+    toolbarBtns.forEach(btn=>{
+        const cmd = btn.dataset.cmd;
+        if(document.queryCommandState(cmd)){ btn.classList.add('active'); }
+        else{ btn.classList.remove('active'); }
+    });
+}
+
+noteContent.addEventListener('keyup', updateActiveButtons);
+noteContent.addEventListener('mouseup', updateActiveButtons);
+
+// Load existing note if editing
+if(note_id){
+    fetch(`http://127.0.0.1:5000/notes/${username}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: masterPassword })
+    })
+    .then(res => res.json())
+    .then(data => {
+        const note = data.find(n => n._id === note_id);
+        if(note){
+            const decrypted = CryptoJS.AES.decrypt(note.content, masterPassword).toString(CryptoJS.enc.Utf8);
+            const noteData = JSON.parse(decrypted);
+            document.getElementById("noteTitle").value = noteData.title;
+            document.getElementById("noteContent").innerHTML = noteData.content;
+            document.getElementById("formTitle").innerText = "Edit Note";
+        }
+    })
+    .catch(err => console.error(err));
+}
+
+// Save note functionality
+document.querySelector(".saveNote").addEventListener("click", async ()=>{
+    const title = document.getElementById("noteTitle").value.trim();
+    const content = noteContent.innerHTML.trim();
+
+    if(!title || !content){
+        alert("Title and content cannot be empty!");
+        return;
+    }
+
+    const encrypted = CryptoJS.AES.encrypt(JSON.stringify({title, content}), masterPassword).toString();
+
+    let url = "http://127.0.0.1:5000/note";
+    let method = "POST";
+    const body = { username, content: encrypted };
+
+    if(note_id){
+        url = `http://127.0.0.1:5000/note/${note_id}`;
+        method = "PUT";
+        body.username = username;
+    }
+
+    try{
+        const res = await fetch(url, {
+            method,
+            headers: { "Content-Type":"application/json" },
+            body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        alert(data.message || data.error);
+        if(!data.error){
+            sessionStorage.removeItem("editingNoteId");
+            window.location.href = "notes.html";
+        }
+    } catch(err){
+        console.error(err);
+        alert("Failed to save note.");
+    }
+});
+</script>
+
+</body>
+</html>
