@@ -1,132 +1,139 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>PenCrypt - Sign Up</title>
-    <style>
-        @import url('https://fonts.cdnfonts.com/css/futura-pt');
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PenCrypt - Sign Up</title>
+  <style>
+    @import url('https://fonts.cdnfonts.com/css/futura-pt');
 
-        body {
-            font-family: 'Futura PT', Futura, Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #0d0d0d; /* black background */
-            color: #f5f5dc; /* beige text */
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
+    /* General reset */
+    * { box-sizing: border-box; }
 
-        .logo {
-            width: 120px;
-            height: auto;
-            margin-bottom: 30px;
-        }
+    body {
+      font-family: 'Futura PT', Futura, Arial, sans-serif;
+      background: #000;
+      color: #f5f5dc;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+    }
 
-        .signup-container {
-            background-color: #1a1a1a;
-            padding: 40px;
-            border-radius: 20px;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.7);
-            text-align: center;
-            width: 350px;
-        }
+    .main-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
 
-        h2 {
-            color: #4facfe;
-            margin-bottom: 30px;
-        }
+    .logo { width: 100px; margin-bottom: 25px; }
 
-        input {
-            width: 100%;
-            padding: 12px 15px;
-            margin: 10px 0;
-            border-radius: 25px;
-            border: 1px solid #4facfe;
-            background-color: #0d0d0d;
-            color: #f5f5dc;
-            font-size: 16px;
-        }
+    .signup-container {
+      background: #111;
+      padding: 35px 25px;  /* Slightly reduced side padding */
+      border-radius: 16px;
+      width: 320px;        /* Narrower width helps centering */
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
 
-        input::placeholder {
-            color: #cfc6b8;
-        }
+    h2 {
+      color: #8bd3ff;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+    }
 
-        button {
-            width: 100%;
-            padding: 12px 25px;
-            margin-top: 15px;
-            background: linear-gradient(90deg, #4facfe, #0d3bff);
-            color: #f5f5dc;
-            font-weight: bold;
-            border: none;
-            border-radius: 25px;
-            cursor: pointer;
-            font-size: 16px;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
+    input {
+      width: 90%;         /* Slightly less than 100% so it’s visually centered */
+      padding: 12px 15px;
+      margin: 10px 0;
+      border-radius: 12px;
+      border: 1px solid #222;
+      background: #1c1c1c;
+      color: #f5f5dc;
+      font-size: 15px;
+      transition: 0.2s;
+    }
 
-        button:hover {
-            transform: scale(1.05);
-            box-shadow: 0px 5px 15px rgba(79, 172, 254, 0.5);
-        }
+    input:focus {
+      outline: none;
+      border-color: #8bd3ff;
+      box-shadow: 0 0 6px rgba(139,211,255,0.3);
+    }
 
-        .login-link {
-            margin-top: 15px;
-            display: block;
-            color: #4facfe;
-            text-decoration: none;
-            font-size: 14px;
-        }
+    input::placeholder { color: #888; }
 
-        .login-link:hover {
-            color: #0d3bff;
-        }
-    </style>
+    button {
+      width: 90%;
+      padding: 12px;
+      margin-top: 15px;
+      background: #3366ff;
+      color: #fff;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #5c8dfc;
+      transform: scale(1.02);
+    }
+
+    .login-link {
+      display: block;
+      margin-top: 12px;
+      color: #8bd3ff;
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .login-link:hover { color: #bde7ff; }
+  </style>
 </head>
 <body>
-
-<div>
-    <img src="Logo_2.png" alt="Logo" class="logo">
+  <div class="main-container">
+    <img src="Logo_2.jpg" alt="Logo" class="logo">
     <div class="signup-container">
-        <h2>Sign Up</h2>
-        <form id="signupForm">
-            <input type="text" id="username" placeholder="Username" required>
-            <input type="password" id="password" placeholder="Master Password" required>
-            <button type="submit">Sign Up</button>
-        </form>
-        <a href="login.html" class="login-link">Already have an account? Login</a>
+      <h2>Create Account</h2>
+      <form id="signupForm" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+        <input type="text" id="username" placeholder="Username" required>
+        <input type="email" id="email" placeholder="Email" required>
+        <input type="password" id="password" placeholder="Master Password" required>
+        <button type="submit">Sign Up</button>
+      </form>
+      <a href="login.html" class="login-link">Already have an account? Login</a>
     </div>
-</div>
+  </div>
 
-<script>
-document.getElementById("signupForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const username = document.getElementById("username").value;
-    const password = document.getElementById("password").value;
+  <script>
+    document.getElementById("signupForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("username").value;
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
 
-    const res = await fetch("http://127.0.0.1:5000/signup", {
-        method: "POST",
-        headers: {"Content-Type":"application/json"},
-        body: JSON.stringify({ username, password })
+      const res = await fetch("http://127.0.0.1:5000/signup", {
+          method: "POST",
+          headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({ username, email, password })
+      });
+
+      const data = await res.json();
+      alert(data.message || data.error);
+
+      if(data.message){
+          sessionStorage.setItem("username", username);
+          sessionStorage.setItem("masterPassword", password);
+          window.location.href = "otp.html";
+      }
     });
-
-    const data = await res.json();
-    alert(data.message || data.error);
-
-    if(data.message){
-        // store username & master password temporarily in sessionStorage
-        sessionStorage.setItem("username", username);
-        sessionStorage.setItem("masterPassword", password);
-        window.location.href = "notes.html";
-    }
-});
-</script>
-
+  </script>
 </body>
 </html>
-
-
-
-
-

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PenCrypt - Verify OTP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            color: #f5f5dc;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .logo {
+            width: 100px;
+            margin-bottom: 25px;
+        }
+
+        .otp-container {
+            background-color: #111;
+            padding: 35px 30px;
+            border-radius: 16px;
+            width: 350px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h2 {
+            color: #8bd3ff;
+            margin-bottom: 30px;
+            font-size: 1.5rem;
+        }
+
+        .otp-inputs {
+            display: flex;
+            justify-content: space-between;
+            width: 90%;
+            margin-bottom: 25px;
+        }
+
+        .otp-inputs input {
+            width: 45px;
+            height: 45px;
+            text-align: center;
+            font-size: 16px;
+            border-radius: 12px;
+            border: 1px solid #222;
+            background-color: #1c1c1c;
+            color: #f5f5dc;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .otp-inputs input:focus {
+            border-color: #8bd3ff;
+            box-shadow: 0 0 6px rgba(139,211,255,0.3);
+        }
+
+        button {
+            width: 90%;
+            padding: 12px;
+            background: #3366ff;
+            color: #fff;
+            font-weight: 500;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #5c8dfc;
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <img src="Logo_2.jpg" alt="Logo" class="logo">
+    <div class="otp-container">
+        <h2>Enter OTP</h2>
+        <form id="otpForm" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+            <div class="otp-inputs">
+                <input type="text" maxlength="1" required>
+                <input type="text" maxlength="1" required>
+                <input type="text" maxlength="1" required>
+                <input type="text" maxlength="1" required>
+                <input type="text" maxlength="1" required>
+                <input type="text" maxlength="1" required>
+            </div>
+            <button type="submit">Verify OTP</button>
+        </form>
+    </div>
+</div>
+
+<script>
+const inputs = document.querySelectorAll('.otp-inputs input');
+
+// Auto-focus next input
+inputs.forEach((input, idx) => {
+    input.addEventListener('input', () => {
+        if(input.value.length > 0 && idx < inputs.length - 1){
+            inputs[idx + 1].focus();
+        }
+    });
+    input.addEventListener('keydown', (e) => {
+        if(e.key === "Backspace" && input.value === "" && idx > 0){
+            inputs[idx - 1].focus();
+        }
+    });
+});
+
+document.getElementById("otpForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const username = sessionStorage.getItem("username");
+    let otp = '';
+    inputs.forEach(input => otp += input.value);
+
+    if(otp.length !== 6){
+        alert("Please enter all 6 digits of OTP");
+        return;
+    }
+
+    const res = await fetch("http://127.0.0.1:5000/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, otp })
+    });
+
+    const data = await res.json();
+    alert(data.message || data.error);
+
+    if(data.message){
+        window.location.href = "notes.html";
+    }
+});
+</script>
+
+</body>
+</html>
