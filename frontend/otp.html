@@ -87,6 +87,31 @@
             background: #5c8dfc;
             transform: scale(1.02);
         }
+
+        /* Smooth notification box */
+        #msgBox {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            color: #fff;
+            background: rgba(51, 102, 255, 0.85);
+            padding: 14px 22px;
+            border-radius: 25px;
+            font-weight: 500;
+            font-size: 14px;
+            display: none;
+            z-index: 2000;
+            letter-spacing: 0.4px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: all 0.35s ease;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        #msgBox.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
     </style>
 </head>
 <body>
@@ -109,18 +134,32 @@
     </div>
 </div>
 
+<div id="msgBox"></div>
+
 <script>
 const inputs = document.querySelectorAll('.otp-inputs input');
+const msgBox = document.getElementById('msgBox');
+
+// Function to show smooth notifications
+function showMsg(message, duration = 2500) {
+    msgBox.textContent = message;
+    msgBox.classList.add('show');
+    setTimeout(() => {
+        msgBox.classList.remove('show');
+        setTimeout(() => msgBox.style.display = 'none', 300);
+    }, duration);
+    msgBox.style.display = 'block';
+}
 
 // Auto-focus next input
 inputs.forEach((input, idx) => {
     input.addEventListener('input', () => {
-        if(input.value.length > 0 && idx < inputs.length - 1){
+        if (input.value.length > 0 && idx < inputs.length - 1) {
             inputs[idx + 1].focus();
         }
     });
     input.addEventListener('keydown', (e) => {
-        if(e.key === "Backspace" && input.value === "" && idx > 0){
+        if (e.key === "Backspace" && input.value === "" && idx > 0) {
             inputs[idx - 1].focus();
         }
     });
@@ -132,22 +171,30 @@ document.getElementById("otpForm").addEventListener("submit", async (e) => {
     let otp = '';
     inputs.forEach(input => otp += input.value);
 
-    if(otp.length !== 6){
-        alert("Please enter all 6 digits of OTP");
+    if (otp.length !== 6) {
+        showMsg("Please enter all 6 digits of OTP");
         return;
     }
 
-    const res = await fetch("http://127.0.0.1:5000/verify-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, otp })
-    });
+    try {
+        const res = await fetch("http://127.0.0.1:5000/verify-otp", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, otp })
+        });
 
-    const data = await res.json();
-    alert(data.message || data.error);
+        const data = await res.json();
 
-    if(data.message){
-        window.location.href = "notes.html";
+        if (data.message) {
+            showMsg("Login successful");
+            setTimeout(() => {
+                window.location.href = "notes.html";
+            }, 1800);
+        } else if (data.error) {
+            showMsg(data.error);
+        }
+    } catch (err) {
+        showMsg("Server error. Please try again.");
     }
 });
 </script>

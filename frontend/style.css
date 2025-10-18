@@ -1,0 +1,409 @@
+body {
+    font-family: 'Poppins', 'Orbitron', sans-serif;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+    color: #e8e8e8;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.3s ease;
+}
+
+/* Read-Only Note Modal Styling */
+#readOnlyModal .modalContent button {
+    display: block;
+    width: 50%;
+    margin: 0 auto;
+    padding: 10px 0;
+    border-radius: 25px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    background: rgba(255, 80, 80, 0.2);
+    color: #fff;
+    transition: transform 0.25s ease, background 0.25s ease;
+}
+#readOnlyModal .modalContent button:hover {
+    background: rgba(255, 80, 80, 0.35);
+    transform: scale(1.05);
+}
+
+
+/* Header */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 30px;
+    background: rgba(25, 25, 25, 0.95);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+.logo {
+    width: 50px;
+    border-radius: 12px;
+    transition: transform 0.3s ease;
+}
+.logo:hover {
+    transform: rotate(-5deg) scale(1.05);
+}
+#logoutBtn {
+    background: rgba(255, 80, 80, 0.2);
+    color: #fff;
+    border: none;
+    border-radius: 25px;
+    padding: 10px 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.25s ease, transform 0.25s ease;
+}
+#logoutBtn:hover {
+    background: rgba(255, 80, 80, 0.35);
+    transform: scale(1.05);
+}
+#deleteAccountBtn{
+    background: rgba(255, 80, 80, 0.2);
+    color: #fff;
+    border: none;
+    border-radius: 25px;
+    padding: 10px 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.25s ease, transform 0.25s ease;
+}
+#deleteAccountBtn:hover{
+    background: rgba(255, 80, 80, 0.35);
+    transform: scale(1.05);
+}
+
+/* Headings & Add Note */
+h2 {
+    text-align: center;
+    margin: 40px 0 20px;
+    color: #87bfff;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-shadow: 0 1px 4px rgba(51, 102, 255, 0.3);
+}
+#addNoteBtn {
+    display: block;
+    margin: 10px auto 35px;
+    padding: 14px 32px;
+    background: rgba(51, 102, 255, 0.15);
+    color: #b0cfff;
+    font-weight: 600;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 16px;
+    box-shadow: 0 2px 8px rgba(51, 102, 255, 0.2);
+    transition: all 0.25s ease, transform 0.25s ease;
+}
+#addNoteBtn:hover {
+    transform: scale(1.04);
+    box-shadow: 0 4px 12px rgba(51, 102, 255, 0.25);
+}
+
+/* Notes grid */
+#notesList, #sharedNotesList {
+    width: 90%;
+    max-width: 1050px;
+    margin: 0 auto 60px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); /* flexible columns */
+    gap: 26px;
+    justify-items: stretch; /* items fill column */
+}
+
+@media (max-width: 1000px) {
+    #notesList, #sharedNotesList {
+        grid-template-columns: repeat(2, 1fr); /* 2 per row on medium screens */
+    }
+}
+
+@media (max-width: 650px) {
+    #notesList, #sharedNotesList {
+        grid-template-columns: 1fr; /* 1 per row on small screens */
+    }
+}
+.noteItem:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 20px rgba(80, 120, 255, 0.2);
+}
+.noteItem strong {
+    font-size: 18px;
+    color: #a0c8ff;
+    margin-bottom: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+.noteItem {
+    background: rgba(25, 25, 25, 0.95);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    min-height: 220px;          /* ensures very short notes don't shrink cards */
+    max-height: 350px;          /* limits overly tall notes */
+    overflow: hidden;           /* hides overflowing content */
+}
+
+.noteItem div {
+    font-size: 15px;
+    color: #d5d5d5;
+    flex-grow: 1;
+    line-height: 1.6;
+    white-space: pre-wrap;      /* keeps line breaks */
+    word-wrap: break-word;
+    overflow: hidden;
+    text-overflow: ellipsis;    /* shows ... if content is too long */
+    max-height: 180px;          /* limits content height inside card */
+}
+
+
+/* Normalize multiple <br> spacing */
+.noteItem div br {
+    line-height: 1.6;      /* ensures every <br> uses same spacing */
+}
+
+.noteActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end; /* ensures buttons align at the bottom */
+    margin-top: auto;      /* pushes buttons to the bottom */
+}
+.noteActions button {
+    padding: 6px 12px;
+    font-size: 14px;
+    border-radius: 16px;
+    border: none;
+    cursor: pointer;
+    background: rgba(51, 102, 255, 0.15);
+    color: #b0cfff;
+    font-weight: 500;
+    transition: all 0.25s ease;
+    box-shadow: none;
+}
+.noteActions button:hover {
+    background: rgba(51, 102, 255, 0.25);
+    color: #ddeeff;
+    transform: scale(1.06);
+}
+
+/* --- Modals (Share / Access / Delete) --- */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+.modalContent {
+    background: rgba(25, 25, 25, 0.95);
+    padding: 28px 35px;
+    border-radius: 25px;
+    max-width: 440px;
+    width: 92%;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.modalContent h3 {
+    color: #e8e8e8;
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+.modalContent input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 22px;
+    border: 1px solid #444;
+    background: #2b2b2b;
+    color: #fff;
+    margin-bottom: 16px;
+    font-size: 15px;
+}
+.modalContent input:focus {
+    outline: none;
+    border-color: rgba(51,102,255,0.35);
+    background: #262626;
+}
+.modalContent ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 200px;
+    overflow-y: auto;
+    border-radius: 18px;
+    border: 1px solid #444;
+    background: #2b2b2b;
+}
+.modalContent ul li {
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+    border-bottom: 1px solid #333;
+    color: #ddd;
+}
+.modalContent ul li:last-child { border-bottom: none; }
+.modalContent ul li:hover {
+    background: rgba(51, 102, 255, 0.2);
+    color: #fff;
+}
+
+/* Share Buttons */
+.shareButtons {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 12px;
+}
+.shareButtons button {
+    padding: 10px 22px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    color: #fff;
+    background: rgba(51, 102, 255, 0.2);
+    box-shadow: none;
+    transition: transform 0.2s ease;
+}
+.shareButtons button:hover {
+    transform: scale(1.05);
+    background: rgba(51, 102, 255, 0.3);
+}
+
+/* Cancel / Close Buttons */
+#cancelShare, #closeAccess {
+    display: block;
+    width: 50%;
+    margin: 18px auto 0;
+    padding: 10px 0;
+    background: rgba(255, 80, 80, 0.2);
+    color: #fff;
+    border-radius: 25px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: none;
+    transition: transform 0.2s ease;
+}
+#cancelShare:hover, #closeAccess:hover {
+    background: rgba(255, 80, 80, 0.35);
+    transform: scale(1.05);
+}
+
+/* Access List Styling */
+#accessList {
+    max-height: 200px;
+    overflow-y: auto;
+    border-radius: 20px;
+    border: 1px solid #444;
+    background: #2b2b2b;
+    padding: 0;
+    margin-bottom: 16px;
+    list-style: none;
+}
+#accessList li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border-bottom: 1px solid #333;
+    font-size: 15px;
+    color: #ddd;
+}
+#accessList li:last-child { border-bottom: none; }
+#accessList li button {
+    padding: 4px 12px;
+    font-size: 13px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    background: rgba(255, 80, 80, 0.2);
+    color: #fff;
+}
+#accessList li button:hover {
+    background: rgba(255, 80, 80, 0.35);
+    transform: scale(1.05);
+}
+
+#msgBox {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    color: #fff;
+    background: rgba(51, 102, 255, 0.95);
+    padding: 14px 22px;
+    border-radius: 28px;
+    font-weight: 500;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    letter-spacing: 0.4px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    transform: translateY(30px);
+    pointer-events: none;
+    transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#msgBox.show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+    .permissionBadge {
+    margin-left: 10px;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    display: inline-block;
+}
+
+/* Optional: Different colors for read vs edit */
+.permissionBadge.read {
+    background: rgba(51, 102, 255, 0.25);
+    color: #a8caff;
+}
+
+.permissionBadge.edit {
+    background: rgba(102, 255, 102, 0.25);
+    color: #b2ffb2;
+}
+#confirmDeleteAccount {
+    background: rgba(255, 80, 80, 0.2);
+    color: #fff;
+}
+#confirmDeleteAccount:hover {
+    background: rgba(255, 80, 80, 0.35);
+    transform: scale(1.05);
+}
+#confirmDelete {
+    background: rgba(255, 80, 80, 0.2);
+    color: #fff;
+}
+#confirmDelete:hover {
+    background: rgba(255, 80, 80, 0.35);
+    transform: scale(1.05);
+}

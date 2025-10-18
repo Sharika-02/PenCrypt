@@ -5,13 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PenCrypt - Login</title>
   <style>
-    @import url('https://fonts.cdnfonts.com/css/futura-pt');
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
 
-    /* General reset */
     * { box-sizing: border-box; }
 
     body {
-      font-family: 'Futura PT', Futura, Arial, sans-serif;
+      font-family: 'Poppins', sans-serif;
       background: #000;
       color: #f5f5dc;
       height: 100vh;
@@ -27,7 +26,10 @@
       align-items: center;
     }
 
-    .logo { width: 100px; margin-bottom: 25px; }
+    .logo {
+      width: 100px;
+      margin-bottom: 25px;
+    }
 
     .login-container {
       background: #111;
@@ -45,6 +47,7 @@
       color: #8bd3ff;
       margin-bottom: 20px;
       font-size: 1.5rem;
+      font-weight: 600;
     }
 
     input {
@@ -71,19 +74,19 @@
       width: 90%;
       padding: 12px;
       margin-top: 15px;
-      background: #3366ff;
+      background: linear-gradient(90deg, #2950ff, #4c6fff);
       color: #fff;
       font-weight: 600;
       border: none;
       border-radius: 12px;
       cursor: pointer;
       font-size: 15px;
-      transition: 0.2s;
+      transition: all 0.2s ease;
     }
 
     button:hover {
-      background: #5c8dfc;
       transform: scale(1.02);
+      opacity: 0.9;
     }
 
     .signup-link {
@@ -94,7 +97,43 @@
       text-decoration: none;
     }
 
-    .signup-link:hover { color: #bde7ff; }
+    .signup-link:hover {
+      color: #bde7ff;
+    }
+
+    /* Notification box */
+    #msgBox {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      color: #fff;
+      padding: 14px 22px;
+      border-radius: 25px;
+      font-weight: 500;
+      font-size: 14px;
+      display: none;
+      z-index: 2000;
+      letter-spacing: 0.4px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                  transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #msgBox.show {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #msgBox.success {
+      background: linear-gradient(90deg, #3366ff, #5c8dfc);
+    }
+
+    #msgBox.error {
+      background: linear-gradient(90deg, #ef4444, #f87171);
+    }
   </style>
 </head>
 <body>
@@ -111,25 +150,46 @@
     </div>
   </div>
 
+  <div id="msgBox"></div>
+
   <script>
+    function showMessage(text, type = "info") {
+      const box = document.getElementById("msgBox");
+      box.textContent = text;
+      box.className = "show " + type;
+      setTimeout(() => box.classList.remove("show"), 3000);
+    }
+
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const username = document.getElementById("username").value;
-      const password = document.getElementById("password").value;
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
 
-      const res = await fetch("http://127.0.0.1:5000/login", {
+      if (!username || !password) {
+        showMessage("Please enter both username and password.", "error");
+        return;
+      }
+
+      try {
+        const res = await fetch("http://127.0.0.1:5000/login", {
           method: "POST",
-          headers: {"Content-Type":"application/json"},
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ username, password })
-      });
+        });
 
-      const data = await res.json();
-      alert(data.message || data.error);
+        const data = await res.json();
 
-      if(data.message){
+        if (data.message) {
+          // 🟢 Show OTP message instead of "Login successful"
+          showMessage("OTP sent to your registered email.", "success");
           sessionStorage.setItem("username", username);
           sessionStorage.setItem("masterPassword", password);
-          window.location.href = "otp.html";
+          setTimeout(() => (window.location.href = "otp.html"), 1200);
+        } else {
+          showMessage(data.error || "Invalid credentials.", "error");
+        }
+      } catch (err) {
+        showMessage("Server error. Please try again later.", "error");
       }
     });
   </script>

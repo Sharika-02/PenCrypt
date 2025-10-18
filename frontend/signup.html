@@ -5,13 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PenCrypt - Sign Up</title>
   <style>
-    @import url('https://fonts.cdnfonts.com/css/futura-pt');
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
 
-    /* General reset */
     * { box-sizing: border-box; }
 
     body {
-      font-family: 'Futura PT', Futura, Arial, sans-serif;
+      font-family: 'Poppins', sans-serif;
       background: #000;
       color: #f5f5dc;
       height: 100vh;
@@ -31,9 +30,9 @@
 
     .signup-container {
       background: #111;
-      padding: 35px 25px;  /* Slightly reduced side padding */
+      padding: 35px 25px;
       border-radius: 16px;
-      width: 320px;        /* Narrower width helps centering */
+      width: 320px;
       text-align: center;
       box-shadow: 0 3px 10px rgba(0,0,0,0.4);
       display: flex;
@@ -48,7 +47,7 @@
     }
 
     input {
-      width: 90%;         /* Slightly less than 100% so it’s visually centered */
+      width: 90%;
       padding: 12px 15px;
       margin: 10px 0;
       border-radius: 12px;
@@ -95,6 +94,40 @@
     }
 
     .login-link:hover { color: #bde7ff; }
+
+    /* Notification box */
+    #msgBox {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      color: #fff;
+      padding: 14px 22px;
+      border-radius: 25px;
+      font-weight: 500;
+      font-size: 14px;
+      display: none;
+      z-index: 2000;
+      letter-spacing: 0.4px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                  transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #msgBox.show {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #msgBox.success {
+      background: linear-gradient(90deg, #22c55e, #4ade80);
+    }
+
+    #msgBox.error {
+      background: linear-gradient(90deg, #ef4444, #f87171);
+    }
   </style>
 </head>
 <body>
@@ -102,7 +135,7 @@
     <img src="Logo_2.jpg" alt="Logo" class="logo">
     <div class="signup-container">
       <h2>Create Account</h2>
-      <form id="signupForm" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+      <form id="signupForm">
         <input type="text" id="username" placeholder="Username" required>
         <input type="email" id="email" placeholder="Email" required>
         <input type="password" id="password" placeholder="Master Password" required>
@@ -112,26 +145,47 @@
     </div>
   </div>
 
+  <div id="msgBox"></div>
+
   <script>
+    function showMessage(text, type = "info") {
+      const box = document.getElementById("msgBox");
+      box.textContent = text;
+      box.className = type + " show";
+      setTimeout(() => box.classList.remove("show"), 3000);
+    }
+
     document.getElementById("signupForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const username = document.getElementById("username").value;
-      const email = document.getElementById("email").value;
-      const password = document.getElementById("password").value;
 
-      const res = await fetch("http://127.0.0.1:5000/signup", {
+      const username = document.getElementById("username").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      if (!username || !email || !password) {
+        showMessage("Please fill out all fields.", "error");
+        return;
+      }
+
+      try {
+        const res = await fetch("http://127.0.0.1:5000/signup", {
           method: "POST",
-          headers: {"Content-Type":"application/json"},
+          headers: {"Content-Type": "application/json"},
           body: JSON.stringify({ username, email, password })
-      });
+        });
 
-      const data = await res.json();
-      alert(data.message || data.error);
+        const data = await res.json();
 
-      if(data.message){
+        if (data.message) {
+          showMessage("OTP sent to your registered email.", "success");
           sessionStorage.setItem("username", username);
           sessionStorage.setItem("masterPassword", password);
-          window.location.href = "otp.html";
+          setTimeout(() => window.location.href = "otp.html", 1200);
+        } else {
+          showMessage(data.error || "Signup failed. Try again.", "error");
+        }
+      } catch (err) {
+        showMessage("Server error. Please try again later.", "error");
       }
     });
   </script>

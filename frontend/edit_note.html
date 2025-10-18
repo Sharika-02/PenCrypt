@@ -4,6 +4,34 @@
   <title>PenCrypt - Edit Note</title>
   <style>
     @import url('https://fonts.cdnfonts.com/css/futura-pt');
+#msgBox {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    color: #fff;
+    background: rgba(51, 102, 255, 0.95);
+    padding: 14px 22px;
+    border-radius: 28px;
+    font-weight: 500;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    letter-spacing: 0.4px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    transform: translateY(30px);
+    pointer-events: none;
+    transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#msgBox.show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
 
     body {
       font-family: 'Futura PT', Futura, Arial, sans-serif;
@@ -157,34 +185,31 @@
 
     .actionBtn {
       padding: 8px 16px;
-      background: #3366ff;
-      color: #fff;
+      background: rgba(51, 102, 255, 0.15);
+      color: #b0cfff;
       border: none;
       border-radius: 14px;
       cursor: pointer;
       font-size: 14px;
       font-family: 'Futura PT', Futura, Arial, sans-serif;
-      font-weight: 600;
+      font-weight: 500;
       transition: all 0.25s ease;
-      box-shadow: 0 3px 12px rgba(51, 102, 255, 0.3);
     }
 
     .actionBtn:hover {
-      background: #5c8dfc;
-      box-shadow: 0 6px 18px rgba(92, 141, 252, 0.35);
-      transform: scale(1.05);
+      background: rgba(51, 102, 255, 0.25);
+    color: #ddeeff;
+    transform: scale(1.06);
     }
 
     .cancelBtn {
-      background: #333;
-      color: #a8caff;
-      box-shadow: 0 0 10px rgba(51, 102, 255, 0.2);
+      background: rgba(255, 80, 80, 0.2);
+      color: #fff;
     }
 
     .cancelBtn:hover {
-      background: #111;
-      color: #cde0ff;
-      box-shadow: 0 0 15px rgba(51, 102, 255, 0.35);
+      background: rgba(255, 80, 80, 0.35);
+    transform: scale(1.05);
     }
   </style>
 </head>
@@ -227,118 +252,155 @@
       <button class="actionBtn cancelBtn" id="backBtn">Back</button>
     </div>
   </div>
+  <!-- Notification Message -->
+<div id="msgBox"></div>
+</body>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
-  <script>
-    const username = sessionStorage.getItem("username");
-    const masterPassword = sessionStorage.getItem("masterPassword");
-    const note_id = sessionStorage.getItem("editingNoteId");
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+<script>
+const username = sessionStorage.getItem("username");
+const masterPassword = sessionStorage.getItem("masterPassword");
+const note_id = sessionStorage.getItem("editingNoteId");
 
-    if (!username || !masterPassword) {
-      window.location.href = "login.html";
+if (!username || !masterPassword) window.location.href = "login.html";
+
+const noteTitle = document.getElementById('noteTitle');
+const noteContent = document.getElementById('noteContent');
+
+// --- Notification function ---
+function showMessage(msg,type="info",duration=2500){
+    const box=document.getElementById("msgBox");
+    let gradient="";
+    if(type==="success") gradient="linear-gradient(90deg, #22c55e, #4ade80)";
+    else if(type==="error") gradient="linear-gradient(90deg, #ff5555, #ff8080)";
+    else if(type==="warning") gradient="linear-gradient(90deg, #f59e0b, #fbbf24)";
+    else gradient="linear-gradient(90deg, #3366ff, #5c8dfc)";
+    box.style.background=gradient;
+    box.textContent=msg;
+    box.style.display="block";
+    box.classList.add("show");
+    setTimeout(()=>{ box.style.display="none"; box.classList.remove("show"); }, duration);
+}
+
+// --- Toolbar commands ---
+document.querySelectorAll('#toolbar button[data-cmd]').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.execCommand(btn.dataset.cmd, false, null);
+    });
+});
+
+document.getElementById('fontColor').addEventListener('change', function() {
+    document.execCommand('foreColor', false, this.value);
+});
+
+document.getElementById('toggleHighlight').addEventListener('click', () => {
+    const color = document.getElementById('highlightColor').value;
+    document.execCommand('hiliteColor', false, color);
+});
+
+// --- Load note ---
+async function loadNote() {
+    if(!note_id) return;
+
+    let note = null;
+
+    // 1. Try user's own notes
+    try {
+        let res = await fetch(`http://127.0.0.1:5000/notes/${username}`, {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body: JSON.stringify({password: masterPassword})
+        });
+        const notes = await res.json();
+        note = notes.find(n => n._id === note_id);
+    } catch(err){ console.error(err); }
+
+    // 2. If not found, try shared notes
+    if(!note){
+        try {
+            let res = await fetch(`http://127.0.0.1:5000/shared-notes/${username}`, {
+                method:"POST",
+                headers:{"Content-Type":"application/json"},
+                body: JSON.stringify({password: masterPassword})
+            });
+            const sharedNotes = await res.json();
+            note = sharedNotes.find(n => n._id === note_id);
+
+            // Disable editing if read-only
+            if(note && note.permission !== "edit"){
+                noteTitle.disabled = true;
+                noteContent.contentEditable = "false";
+                document.querySelector(".saveNote").disabled = true;
+            }
+        } catch(err){ console.error(err); }
     }
 
-    const noteContent = document.getElementById('noteContent');
-    const toolbarBtns = document.querySelectorAll('#toolbar button[data-cmd]');
-
-    toolbarBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const cmd = btn.dataset.cmd;
-        if (cmd) document.execCommand(cmd, false, null);
-        updateActiveButtons();
-      });
-    });
-
-    document.getElementById('fontColor').addEventListener('change', function() {
-      document.execCommand('foreColor', false, this.value);
-    });
-
-    document.getElementById('toggleHighlight').addEventListener('click', () => {
-      const color = document.getElementById('highlightColor').value;
-      document.execCommand('hiliteColor', false, color);
-    });
-
-    function updateActiveButtons() {
-      toolbarBtns.forEach(btn => {
-        const cmd = btn.dataset.cmd;
-        if (document.queryCommandState(cmd)) {
-          btn.classList.add('active');
-        } else {
-          btn.classList.remove('active');
-        }
-      });
-    }
-
-    noteContent.addEventListener('keyup', updateActiveButtons);
-    noteContent.addEventListener('mouseup', updateActiveButtons);
-
-    if (note_id) {
-      fetch(`http://127.0.0.1:5000/notes/${username}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ password: masterPassword })
-        })
-        .then(res => res.json())
-        .then(data => {
-          const note = data.find(n => n._id === note_id);
-          if (note) {
-            const decrypted = CryptoJS.AES.decrypt(note.content, masterPassword).toString(CryptoJS.enc.Utf8);
-            const noteData = JSON.parse(decrypted);
-            document.getElementById("noteTitle").value = noteData.title;
-            document.getElementById("noteContent").innerHTML = noteData.content;
-            document.getElementById("formTitle").innerText = "Edit Note";
-          }
-        })
-        .catch(err => console.error(err));
-    }
-
-    document.querySelector(".saveNote").addEventListener("click", async () => {
-      const title = document.getElementById("noteTitle").value.trim();
-      const content = noteContent.innerHTML.trim();
-
-      if (!title || !content) {
-        alert("Title and content cannot be empty!");
+    if(!note){
+        showMessage("Note not found or access denied","error");
+        setTimeout(()=> window.location.href="notes.html", 1800);
         return;
-      }
+    }
 
-      const encrypted = CryptoJS.AES.encrypt(JSON.stringify({ title, content }), masterPassword).toString();
+    try {
+        const decrypted = CryptoJS.AES.decrypt(note.content, masterPassword).toString(CryptoJS.enc.Utf8);
+        const noteData = JSON.parse(decrypted);
+        noteTitle.value = noteData.title;
+        noteContent.innerHTML = noteData.content;
+        document.getElementById("formTitle").innerText = "Edit Note";
+    } catch(err){
+        noteTitle.value = "[Error decrypting]";
+        noteContent.innerHTML = "";
+    }
+}
 
-      let url = "http://127.0.0.1:5000/note";
-      let method = "POST";
-      const body = { username, content: encrypted };
+loadNote();
 
-      if (note_id) {
+// --- Save note ---
+document.querySelector(".saveNote").addEventListener("click", async () => {
+    const title = noteTitle.value.trim();
+    const content = noteContent.innerHTML.trim();
+
+    if(!title || !content){
+        showMessage("Title and content cannot be empty!", "warning");
+        return;
+    }
+
+    const encrypted = CryptoJS.AES.encrypt(JSON.stringify({title, content}), masterPassword).toString();
+
+    let url = "http://127.0.0.1:5000/note";
+    let method = "POST";
+    const body = {username, content: encrypted};
+
+    if(note_id){
         url = `http://127.0.0.1:5000/note/${note_id}`;
         method = "PUT";
-        body.username = username;
-      }
+    }
 
-      try {
+    try{
         const res = await fetch(url, {
-          method,
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body)
+            method,
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify(body)
         });
         const data = await res.json();
-        alert(data.message || data.error);
-        if (!data.error) {
-          sessionStorage.removeItem("editingNoteId");
-          window.location.href = "notes.html";
+        if(data.error) showMessage(data.error,"error");
+        else showMessage("Note saved successfully!","success");
+        if(!data.error){
+            sessionStorage.removeItem("editingNoteId");
+            setTimeout(()=> window.location.href="notes.html", 1500);
         }
-      } catch (err) {
+    } catch(err){
         console.error(err);
-        alert("Failed to save note.");
-      }
-    });
+        showMessage("Failed to save note.","error");
+    }
+});
 
-    document.getElementById("backBtn").addEventListener("click", () => {
-      const confirmLeave = confirm("Go back without saving?");
-      if (confirmLeave) {
-        sessionStorage.removeItem("editingNoteId");
-        window.location.href = "notes.html";
-      }
-    });
-  </script>
+// --- Back button ---
+document.getElementById("backBtn").addEventListener("click", () => {
+    sessionStorage.removeItem("editingNoteId");
+    showMessage("Changes discarded","warning",1200);
+    setTimeout(()=> window.location.href="notes.html", 1200);
+});
+</script>
 
-</body>
 </html>
